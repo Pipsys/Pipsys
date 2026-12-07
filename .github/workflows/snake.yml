@@ -1,0 +1,37 @@
+name: Profile snake
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/snake.yml']
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: profile-snake
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Generate light and dark animations
+        uses: Platane/snk/svg-only@v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/snake.svg?palette=github-light&color_snake=#8250df
+            dist/snake-dark.svg?palette=github-dark&color_snake=#a371f7
+
+      - name: Publish animations to snake-assets
+        uses: crazy-max/ghaction-github-pages@v5.1.0
+        with:
+          target_branch: snake-assets
+          build_dir: dist
+          keep_history: true
+          commit_message: Update profile snake
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
